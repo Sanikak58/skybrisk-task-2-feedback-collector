@@ -1,0 +1,125 @@
+{% extends "layout.html" %}
+{% set title = "Admin Dashboard" %}
+
+{% block content %}
+  <section class="hero hero--tight">
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Summary metrics + charts + all feedback entries.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat__label">Total feedback</div>
+      <div class="stat__value">{{ total }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat__label">Average rating</div>
+      <div class="stat__value">{{ "%.2f"|format(avg_rating) }}</div>
+    </div>
+    <div class="stat stat--actions">
+      <a class="btn" href="{{ url_for('export_csv') }}">Export CSV</a>
+      <a class="btn btn--ghost" href="{{ url_for('api_feedback') }}" target="_blank" rel="noreferrer">Open JSON API</a>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2 class="card__title">Ratings distribution</h2>
+      <canvas id="ratingsChart" height="180"></canvas>
+    </div>
+    <div class="card">
+      <h2 class="card__title">Feedback per day</h2>
+      <canvas id="trendChart" height="180"></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">All feedback</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Rating</th>
+            <th>Comments</th>
+            <th>Submitted (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ r["id"] }}</td>
+              <td>{{ r["name"] }}</td>
+              <td>{{ r["email"] }}</td>
+              <td><span class="pill">{{ r["rating"] }}/5</span></td>
+              <td class="cell-comments">{{ r["comments"] }}</td>
+              <td class="muted">{{ r["date_submitted"] }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="muted">No feedback yet. Submit one from the Home page.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const ratingLabels = {{ rating_labels|tojson }};
+    const ratingCounts = {{ rating_counts|tojson }};
+    const trendLabels = {{ trend_labels|tojson }};
+    const trendCounts = {{ trend_counts|tojson }};
+
+    const ctx1 = document.getElementById("ratingsChart");
+    new Chart(ctx1, {
+      type: "bar",
+      data: {
+        labels: ratingLabels,
+        datasets: [{
+          label: "Count",
+          data: ratingCounts,
+          backgroundColor: "rgba(99, 102, 241, 0.55)",
+          borderColor: "rgba(99, 102, 241, 1)",
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById("trendChart");
+    new Chart(ctx2, {
+      type: "line",
+      data: {
+        labels: trendLabels,
+        datasets: [{
+          label: "Feedback",
+          data: trendCounts,
+          tension: 0.35,
+          fill: true,
+          backgroundColor: "rgba(16, 185, 129, 0.18)",
+          borderColor: "rgba(16, 185, 129, 1)",
+          borderWidth: 2,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  </script>
+{% endblock %}
+

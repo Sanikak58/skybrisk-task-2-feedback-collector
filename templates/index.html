@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% set title = "Submit Feedback" %}
+
+{% block content %}
+  <section class="hero">
+    <h1>Share your feedback</h1>
+    <p class="muted">
+      Use this form to submit a quick review. Admin can view summary insights in the dashboard.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Feedback Form</h2>
+    <form id="feedbackForm" method="post" action="{{ url_for('submit_feedback') }}">
+      <div class="grid">
+        <label class="field">
+          <span class="field__label">Name</span>
+          <input name="name" type="text" placeholder="Your name" required />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Email</span>
+          <input name="email" type="email" placeholder="you@example.com" required />
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field__label">Rating (1 to 5)</span>
+        <select name="rating" required>
+          <option value="" selected disabled>Choose...</option>
+          <option value="1">1 - Very poor</option>
+          <option value="2">2 - Poor</option>
+          <option value="3">3 - Okay</option>
+          <option value="4">4 - Good</option>
+          <option value="5">5 - Excellent</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Comments</span>
+        <textarea name="comments" rows="5" placeholder="Write your comments..." required></textarea>
+      </label>
+
+      <div class="actions">
+        <button class="btn" type="submit">Submit</button>
+        <a class="btn btn--ghost" href="{{ url_for('admin_dashboard') }}">Go to Admin</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+

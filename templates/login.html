@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% set title = "Admin Login" %}
+
+{% block content %}
+  <section class="card">
+    <h1 class="card__title">Admin Login</h1>
+    <p class="muted">Enter the admin password to access the dashboard.</p>
+    <form method="post" action="{{ url_for('admin_login_post', next=request.args.get('next')) }}">
+      <label class="field">
+        <span class="field__label">Password</span>
+        <input name="password" type="password" required />
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit">Login</button>
+        <a class="btn btn--ghost" href="{{ url_for('index') }}">Back</a>
+      </div>
+    </form>
+
+    <div class="hint">
+      <strong>Default password:</strong> <code>admin123</code> (change via <code>ADMIN_PASSWORD</code> env var)
+    </div>
+  </section>
+{% endblock %}
+
